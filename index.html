@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
-  기준 시안: design/laptop-clicker.html (기준 조합은 DESIGN.md 0장)
-  사운드: Cherry MX Blue 녹음(press 5종 + release 1종), sounds/ 폴더. 스페이스바는 재생 속도를 낮춰 더 묵직하게 씀
-  출처: github.com/tplai/kbsim (src/assets/audio/mxblue, commit ba103f3), MIT License, Copyright (c) Thomas Lai
+  기준 시안: design/sensycharge-clicker.html (기준 조합은 DESIGN.md 0장, 규칙은 docs/spec.md)
+  노트북 모드 + 엔터 모드. 엔터 키 SVG는 시안 그대로 옮겼다(음영 HEX는 DESIGN.md 2-3의 허용된 예외).
+  소리: 팀이 직접 녹음한 클리커 소리 5종, sounds/<id>/ 폴더 (sounds/LICENSE.txt). 목록은 js/config.js의 SOUNDS.
   화면 문구·링크 주소는 임시값. js/config.js에서 교체 (APP_URL, COPY, [data-copy] 표시)
 -->
 <html lang="ko">
@@ -13,74 +13,128 @@
 <meta name="robots" content="noindex">
 <title>지쳤어요</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
 <main>
-  <div class="stage">
-    <div class="laptop" id="laptop">
-      <div class="floor"></div>
-
-      <div class="base">
-        <div class="keyboard" aria-label="키보드">
-          <div class="row fn">
-            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
-            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
-            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
-            <div class="k"></div>
-            <div class="k live power" id="power" role="button" aria-label="전원">
-              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
-            </div>
-          </div>
-          <div class="row">
-            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
-            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
-            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k u15"></div>
-          </div>
-          <div class="row">
-            <div class="k u15"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
-            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
-            <div class="k"></div><div class="k"></div><div class="k"></div>
-          </div>
-          <div class="row">
-            <div class="k u175"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
-            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
-            <div class="k"></div><div class="k u175"></div>
-          </div>
-          <div class="row">
-            <div class="k u225"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
-            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
-            <div class="k u225"></div>
-          </div>
-          <div class="row">
-            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k u125"></div>
-            <div class="k live space" id="space" role="button" aria-label="지쳤어요"><span class="space-label">지쳤어요</span></div>
-            <div class="k u125"></div><div class="k"></div><div class="k u2"></div>
-          </div>
-        </div>
-        <div class="trackpad"></div>
-        <div class="base-front"></div>
-      </div>
-
-      <div class="lid" id="lid">
-        <div class="lid-face lid-outer" id="lidOuter" role="button" aria-label="노트북 열기"><span class="logo">SensyCharge</span></div>
-        <div class="lid-face lid-screen">
-          <div class="display">
-            <div class="display-on">
-              <!-- data-copy 문구는 js/config.js의 COPY에서 채운다 (임시값) -->
-              <p class="hint" id="hint" data-copy="hint"></p>
-              <p class="count" id="count" hidden>0</p>
-              <a class="app-link" id="appLink" href="#" target="_blank" rel="noopener" data-copy="appLink"></a>
-            </div>
-          </div>
-        </div>
-        <div class="lid-edge"></div>
-      </div>
-    </div>
+  <!-- 우측 상단: 소리·이펙트 켜고 끄기 (설정 저장, js/settings.js) -->
+  <div class="fx-row">
+    <span id="sndLabel" data-copy="soundLabel"></span>
+    <button class="toggle" id="sndToggle" type="button" role="switch" aria-checked="true" aria-labelledby="sndLabel"></button>
+    <span class="fx-sep"></span>
+    <span id="fxLabel" data-copy="fxLabel"></span>
+    <button class="toggle" id="fxToggle" type="button" role="switch" aria-checked="true" aria-labelledby="fxLabel"></button>
   </div>
-  <p class="caption" id="caption" data-copy="caption"></p>
+
+  <!-- 좌측 상단: 모드 선택 (위 노트북 / 아래 엔터) -->
+  <div class="mode" id="mode" role="group" aria-label="모드 선택">
+    <button type="button" data-to="laptop" aria-pressed="true" aria-label="노트북 모드">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="4.5" y="5" width="15" height="10" rx="1.5"/><path d="M2.5 18.5h19l-1.5-2.5h-16z"/>
+      </svg>
+    </button>
+    <button type="button" data-to="enter" aria-pressed="false" aria-label="엔터 모드">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M13.5 3h6a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-6A1.5 1.5 0 0 1 4.5 12H12V4.5A1.5 1.5 0 0 1 13.5 3z"/>
+        <path d="M17 13.5v2.5h-7"/><path d="M11.5 14.3 9.8 16l1.7 1.7"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="stage-wrap">
+    <!-- 노트북 -->
+    <section class="obj" id="objLaptop">
+      <div class="stage">
+        <div class="laptop" id="laptop">
+          <div class="floor"></div>
+          <div class="base">
+            <div class="keyboard" aria-label="키보드">
+              <div class="row fn">
+                <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+                <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+                <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+                <div class="k"></div>
+                <div class="k live power" id="power" role="button" aria-label="전원">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+                </div>
+              </div>
+              <div class="row">
+                <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+                <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+                <div class="k"></div><div class="k"></div><div class="k"></div><div class="k u15"></div>
+              </div>
+              <div class="row">
+                <div class="k u15"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+                <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+                <div class="k"></div><div class="k"></div><div class="k"></div>
+              </div>
+              <div class="row">
+                <div class="k u175"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+                <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+                <div class="k"></div><div class="k u175"></div>
+              </div>
+              <div class="row">
+                <div class="k u225"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+                <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+                <div class="k u225"></div>
+              </div>
+              <div class="row">
+                <div class="k"></div><div class="k"></div><div class="k"></div><div class="k u125"></div>
+                <div class="k live space" id="space" role="button" aria-label="지쳤어요"><span class="sp-wave"></span><span class="sp-key"><span class="space-label">지쳤어요</span></span></div>
+                <div class="k u125"></div><div class="k"></div><div class="k u2"></div>
+              </div>
+            </div>
+            <div class="trackpad"></div>
+            <div class="base-front"></div>
+          </div>
+          <div class="lid">
+            <div class="lid-face lid-outer" id="lidOuter" role="button" aria-label="노트북 열기"><span class="logo">SensyCharge</span></div>
+            <div class="lid-face lid-screen">
+              <div class="display">
+                <div class="display-on">
+                  <p class="hint" id="hintLaptop" data-copy="hintLaptop"></p>
+                  <p class="count" id="countLaptop" hidden>0</p>
+                </div>
+              </div>
+            </div>
+            <div class="lid-edge"></div>
+          </div>
+        </div>
+      </div>
+      <p class="caption" id="caption" data-copy="caption"></p>
+    </section>
+
+    <!-- 엔터 -->
+    <section class="obj is-hidden" id="objEnter">
+      <div class="enter-top">
+        <p class="hint" id="hintEnter" data-copy="hintEnter"></p>
+        <p class="count" id="countEnter" hidden>0</p>
+        <button class="reset" id="resetEnter" type="button" aria-label="엔터 횟수 처음부터" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
+          <span data-copy="reset"></span>
+        </button>
+      </div>
+      <button class="enter" id="enter" type="button" aria-label="지쳤어요" tabindex="-1">
+        <svg viewBox="-83.0 -147.4 166.0 223.1" aria-hidden="true"><defs><radialGradient id="g-top" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#F3EEE6"/><stop offset="1" stop-color="#E6DCCD"/></radialGradient></defs><path class="e-ground" d="M4.00,-53.99 L4.30,-55.71 L5.19,-57.34 L6.62,-58.80 L8.52,-60.02 L10.79,-60.94 L13.33,-61.51 L16.00,-61.71 L59.00,-61.71 L61.67,-61.51 L64.21,-60.94 L66.48,-60.02 L68.38,-58.80 L69.81,-57.34 L70.70,-55.71 L71.00,-53.99 L71.00,53.99 L70.70,55.71 L69.81,57.34 L68.38,58.80 L66.48,60.02 L64.21,60.94 L61.67,61.51 L59.00,61.71 L-59.00,61.71 L-61.67,61.51 L-64.21,60.94 L-66.48,60.02 L-68.38,58.80 L-69.81,57.34 L-70.70,55.71 L-71.00,53.99 L-71.00,10.28 L-70.70,8.57 L-69.81,6.94 L-68.38,5.48 L-66.48,4.25 L-64.21,3.34 L-61.67,2.76 L-59.00,2.57 L-8.00,2.57 L-5.33,2.38 L-2.79,1.81 L-0.52,0.89 L1.38,-0.33 L2.81,-1.80 L3.70,-3.43 L4.00,-5.14 Z"/><g class="e-house-back"><path class="e-glass-back" d="M4.00,-53.99 L4.30,-55.71 L4.30,-94.01 L4.00,-92.30 Z"/><path class="e-glass-back" d="M4.30,-55.71 L5.19,-57.34 L5.19,-95.64 L4.30,-94.01 Z"/><path class="e-glass-back" d="M5.19,-57.34 L6.62,-58.80 L6.62,-97.11 L5.19,-95.64 Z"/><path class="e-glass-back" d="M6.62,-58.80 L8.52,-60.02 L8.52,-98.33 L6.62,-97.11 Z"/><path class="e-glass-back" d="M8.52,-60.02 L10.79,-60.94 L10.79,-99.25 L8.52,-98.33 Z"/><path class="e-glass-back" d="M10.79,-60.94 L13.33,-61.51 L13.33,-99.82 L10.79,-99.25 Z"/><path class="e-glass-back" d="M13.33,-61.51 L16.00,-61.71 L16.00,-100.01 L13.33,-99.82 Z"/><path class="e-glass-back" d="M16.00,-61.71 L59.00,-61.71 L59.00,-100.01 L16.00,-100.01 Z"/><path class="e-glass-back" d="M59.00,-61.71 L61.67,-61.51 L61.67,-99.82 L59.00,-100.01 Z"/><path class="e-glass-back" d="M61.67,-61.51 L64.21,-60.94 L64.21,-99.25 L61.67,-99.82 Z"/><path class="e-glass-back" d="M64.21,-60.94 L66.48,-60.02 L66.48,-98.33 L64.21,-99.25 Z"/><path class="e-glass-back" d="M66.48,-60.02 L68.38,-58.80 L68.38,-97.11 L66.48,-98.33 Z"/><path class="e-glass-back" d="M68.38,-58.80 L69.81,-57.34 L69.81,-95.64 L68.38,-97.11 Z"/><path class="e-glass-back" d="M69.81,-57.34 L70.70,-55.71 L70.70,-94.01 L69.81,-95.64 Z"/><path class="e-glass-back" d="M70.70,-55.71 L71.00,-53.99 L71.00,-92.30 L70.70,-94.01 Z"/><path class="e-glass-back" d="M-71.00,10.28 L-70.70,8.57 L-70.70,-29.73 L-71.00,-28.02 Z"/><path class="e-glass-back" d="M-70.70,8.57 L-69.81,6.94 L-69.81,-31.36 L-70.70,-29.73 Z"/><path class="e-glass-back" d="M-69.81,6.94 L-68.38,5.48 L-68.38,-32.83 L-69.81,-31.36 Z"/><path class="e-glass-back" d="M-68.38,5.48 L-66.48,4.25 L-66.48,-34.05 L-68.38,-32.83 Z"/><path class="e-glass-back" d="M-66.48,4.25 L-64.21,3.34 L-64.21,-34.97 L-66.48,-34.05 Z"/><path class="e-glass-back" d="M-64.21,3.34 L-61.67,2.76 L-61.67,-35.54 L-64.21,-34.97 Z"/><path class="e-glass-back" d="M-61.67,2.76 L-59.00,2.57 L-59.00,-35.73 L-61.67,-35.54 Z"/><path class="e-glass-back" d="M-59.00,2.57 L-8.00,2.57 L-8.00,-35.73 L-59.00,-35.73 Z"/><path class="e-glass-back" d="M-8.00,2.57 L-5.33,2.38 L-5.33,-35.92 L-8.00,-35.73 Z"/><path class="e-glass-back" d="M-5.33,2.38 L-2.79,1.81 L-2.79,-36.49 L-5.33,-35.92 Z"/><path class="e-glass-back" d="M-2.79,1.81 L-0.52,0.89 L-0.52,-37.41 L-2.79,-36.49 Z"/><path class="e-glass-back" d="M-0.52,0.89 L1.38,-0.33 L1.38,-38.64 L-0.52,-37.41 Z"/><path class="e-glass-back" d="M1.38,-0.33 L2.81,-1.80 L2.81,-40.10 L1.38,-38.64 Z"/><path class="e-glass-back" d="M2.81,-1.80 L3.70,-3.43 L3.70,-41.73 L2.81,-40.10 Z"/><path class="e-glass-back" d="M3.70,-3.43 L4.00,-5.14 L4.00,-43.44 L3.70,-41.73 Z"/></g><path class="e-glass-floor" d="M4.00,-53.99 L4.30,-55.71 L5.19,-57.34 L6.62,-58.80 L8.52,-60.02 L10.79,-60.94 L13.33,-61.51 L16.00,-61.71 L59.00,-61.71 L61.67,-61.51 L64.21,-60.94 L66.48,-60.02 L68.38,-58.80 L69.81,-57.34 L70.70,-55.71 L71.00,-53.99 L71.00,53.99 L70.70,55.71 L69.81,57.34 L68.38,58.80 L66.48,60.02 L64.21,60.94 L61.67,61.51 L59.00,61.71 L-59.00,61.71 L-61.67,61.51 L-64.21,60.94 L-66.48,60.02 L-68.38,58.80 L-69.81,57.34 L-70.70,55.71 L-71.00,53.99 L-71.00,10.28 L-70.70,8.57 L-69.81,6.94 L-68.38,5.48 L-66.48,4.25 L-64.21,3.34 L-61.67,2.76 L-59.00,2.57 L-8.00,2.57 L-5.33,2.38 L-2.79,1.81 L-0.52,0.89 L1.38,-0.33 L2.81,-1.80 L3.70,-3.43 L4.00,-5.14 Z"/><g class="e-switches"><path class="e-sw-side" d="M25.00,-21.58 L55.00,-21.58 L55.00,-42.26 L25.00,-42.26 Z"/><path class="e-sw-side r" d="M55.00,-21.58 L55.00,-40.87 L55.00,-61.55 L55.00,-42.26 Z"/><path class="e-sw-top" d="M25.00,-61.55 L55.00,-61.55 L55.00,-42.26 L25.00,-42.26 Z"/><path class="e-sw-side" d="M25.00,46.55 L55.00,46.55 L55.00,25.87 L25.00,25.87 Z"/><path class="e-sw-side r" d="M55.00,46.55 L55.00,27.27 L55.00,6.59 L55.00,25.87 Z"/><path class="e-sw-top" d="M25.00,6.59 L55.00,6.59 L55.00,25.87 L25.00,25.87 Z"/><path class="e-sw-side" d="M-49.00,46.55 L-19.00,46.55 L-19.00,25.87 L-49.00,25.87 Z"/><path class="e-sw-side r" d="M-19.00,46.55 L-19.00,27.27 L-19.00,6.59 L-19.00,25.87 Z"/><path class="e-sw-top" d="M-49.00,6.59 L-19.00,6.59 L-19.00,25.87 L-49.00,25.87 Z"/></g><g class="e-stems"><path class="e-stem-side" d="M34.00,-49.34 L44.00,-49.34 L44.00,-76.91 L34.00,-76.91 Z"/><path class="e-stem-side r" d="M44.00,-49.34 L44.00,-55.76 L44.00,-83.34 L44.00,-76.91 Z"/><path class="e-stem-top" d="M34.00,-83.34 L44.00,-83.34 L44.00,-76.91 L34.00,-76.91 Z"/><path class="e-stem-side" d="M34.00,18.80 L44.00,18.80 L44.00,-8.78 L34.00,-8.78 Z"/><path class="e-stem-side r" d="M44.00,18.80 L44.00,12.37 L44.00,-15.21 L44.00,-8.78 Z"/><path class="e-stem-top" d="M34.00,-15.21 L44.00,-15.21 L44.00,-8.78 L34.00,-8.78 Z"/><path class="e-stem-side" d="M-40.00,18.80 L-30.00,18.80 L-30.00,-8.78 L-40.00,-8.78 Z"/><path class="e-stem-side r" d="M-30.00,18.80 L-30.00,12.37 L-30.00,-15.21 L-30.00,-8.78 Z"/><path class="e-stem-top" d="M-40.00,-15.21 L-30.00,-15.21 L-30.00,-8.78 L-40.00,-8.78 Z"/></g><g class="e-house-front"><path class="e-glass" d="M4.00,-5.14 L4.00,-53.99 L4.00,-92.30 L4.00,-43.44 Z" fill="#F7F6F3" stroke="#F7F6F3" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M71.00,-53.99 L71.00,53.99 L71.00,15.69 L71.00,-92.30 Z" fill="#EBE6E1" stroke="#EBE6E1" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M-71.00,53.99 L-71.00,10.28 L-71.00,-28.02 L-71.00,15.69 Z" fill="#F7F6F3" stroke="#F7F6F3" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M71.00,53.99 L70.70,55.71 L70.70,17.41 L71.00,15.69 Z" fill="#ECE7E2" stroke="#ECE7E2" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M-70.70,55.71 L-71.00,53.99 L-71.00,15.69 L-70.70,17.41 Z" fill="#F8F7F5" stroke="#F8F7F5" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M70.70,55.71 L69.81,57.34 L69.81,19.04 L70.70,17.41 Z" fill="#EEEAE5" stroke="#EEEAE5" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M-69.81,57.34 L-70.70,55.71 L-70.70,17.41 L-69.81,19.04 Z" fill="#F9F8F7" stroke="#F9F8F7" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M69.81,57.34 L68.38,58.80 L68.38,20.50 L69.81,19.04 Z" fill="#F0ECE8" stroke="#F0ECE8" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M-68.38,58.80 L-69.81,57.34 L-69.81,19.04 L-68.38,20.50 Z" fill="#FAF9F8" stroke="#FAF9F8" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M68.38,58.80 L66.48,60.02 L66.48,21.72 L68.38,20.50 Z" fill="#F2EFEB" stroke="#F2EFEB" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M-66.48,60.02 L-68.38,58.80 L-68.38,20.50 L-66.48,21.72 Z" fill="#FBFAF9" stroke="#FBFAF9" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M66.48,60.02 L64.21,60.94 L64.21,22.64 L66.48,21.72 Z" fill="#F4F2EF" stroke="#F4F2EF" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M-64.21,60.94 L-66.48,60.02 L-66.48,21.72 L-64.21,22.64 Z" fill="#FBFAF9" stroke="#FBFAF9" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M64.21,60.94 L61.67,61.51 L61.67,23.21 L64.21,22.64 Z" fill="#F6F4F2" stroke="#F6F4F2" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M-61.67,61.51 L-64.21,60.94 L-64.21,22.64 L-61.67,23.21 Z" fill="#FAF9F8" stroke="#FAF9F8" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M61.67,61.51 L59.00,61.71 L59.00,23.41 L61.67,23.21 Z" fill="#F8F6F4" stroke="#F8F6F4" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M-59.00,61.71 L-61.67,61.51 L-61.67,23.21 L-59.00,23.41 Z" fill="#F9F8F7" stroke="#F9F8F7" stroke-width=".6" stroke-linejoin="round"/><path class="e-glass" d="M59.00,61.71 L-59.00,61.71 L-59.00,23.41 L59.00,23.41 Z" fill="#F9F7F6" stroke="#F9F7F6" stroke-width=".6" stroke-linejoin="round"/></g><path class="e-glass-rim" d="M4.00,-92.30 L4.30,-94.01 L5.19,-95.64 L6.62,-97.11 L8.52,-98.33 L10.79,-99.25 L13.33,-99.82 L16.00,-100.01 L59.00,-100.01 L61.67,-99.82 L64.21,-99.25 L66.48,-98.33 L68.38,-97.11 L69.81,-95.64 L70.70,-94.01 L71.00,-92.30 L71.00,15.69 L70.70,17.41 L69.81,19.04 L68.38,20.50 L66.48,21.72 L64.21,22.64 L61.67,23.21 L59.00,23.41 L-59.00,23.41 L-61.67,23.21 L-64.21,22.64 L-66.48,21.72 L-68.38,20.50 L-69.81,19.04 L-70.70,17.41 L-71.00,15.69 L-71.00,-28.02 L-70.70,-29.73 L-69.81,-31.36 L-68.38,-32.83 L-66.48,-34.05 L-64.21,-34.97 L-61.67,-35.54 L-59.00,-35.73 L-8.00,-35.73 L-5.33,-35.92 L-2.79,-36.49 L-0.52,-37.41 L1.38,-38.64 L2.81,-40.10 L3.70,-41.73 L4.00,-43.44 Z"/><path class="e-glass-base" d="M4.00,-53.99 L4.30,-55.71 L5.19,-57.34 L6.62,-58.80 L8.52,-60.02 L10.79,-60.94 L13.33,-61.51 L16.00,-61.71 L59.00,-61.71 L61.67,-61.51 L64.21,-60.94 L66.48,-60.02 L68.38,-58.80 L69.81,-57.34 L70.70,-55.71 L71.00,-53.99 L71.00,53.99 L70.70,55.71 L69.81,57.34 L68.38,58.80 L66.48,60.02 L64.21,60.94 L61.67,61.51 L59.00,61.71 L-59.00,61.71 L-61.67,61.51 L-64.21,60.94 L-66.48,60.02 L-68.38,58.80 L-69.81,57.34 L-70.70,55.71 L-71.00,53.99 L-71.00,10.28 L-70.70,8.57 L-69.81,6.94 L-68.38,5.48 L-66.48,4.25 L-64.21,3.34 L-61.67,2.76 L-59.00,2.57 L-8.00,2.57 L-5.33,2.38 L-2.79,1.81 L-0.52,0.89 L1.38,-0.33 L2.81,-1.80 L3.70,-3.43 L4.00,-5.14 Z"/><path class="e-wave" d="M0.00,-93.71 L0.38,-95.85 L1.49,-97.89 L3.27,-99.72 L5.65,-101.24 L8.49,-102.39 L11.66,-103.11 L15.00,-103.35 L60.00,-103.35 L63.34,-103.11 L66.51,-102.39 L69.35,-101.24 L71.73,-99.72 L73.51,-97.89 L74.62,-95.85 L75.00,-93.71 L75.00,15.57 L74.62,17.71 L73.51,19.75 L71.73,21.58 L69.35,23.11 L66.51,24.26 L63.34,24.97 L60.00,25.21 L-60.00,25.21 L-63.34,24.97 L-66.51,24.26 L-69.35,23.11 L-71.73,21.58 L-73.51,19.75 L-74.62,17.71 L-75.00,15.57 L-75.00,-29.43 L-74.62,-31.57 L-73.51,-33.61 L-71.73,-35.44 L-69.35,-36.96 L-66.51,-38.11 L-63.34,-38.83 L-60.00,-39.07 L-15.00,-39.07 L-11.66,-39.31 L-8.49,-40.02 L-5.65,-41.17 L-3.27,-42.70 L-1.49,-44.53 L-0.38,-46.56 L0.00,-48.71 Z"/><g class="e-cap hit"><path class="e-cap-shadow" d="M0.00,-93.71 L0.38,-95.85 L1.49,-97.89 L3.27,-99.72 L5.65,-101.24 L8.49,-102.39 L11.66,-103.11 L15.00,-103.35 L60.00,-103.35 L63.34,-103.11 L66.51,-102.39 L69.35,-101.24 L71.73,-99.72 L73.51,-97.89 L74.62,-95.85 L75.00,-93.71 L75.00,15.57 L74.62,17.71 L73.51,19.75 L71.73,21.58 L69.35,23.11 L66.51,24.26 L63.34,24.97 L60.00,25.21 L-60.00,25.21 L-63.34,24.97 L-66.51,24.26 L-69.35,23.11 L-71.73,21.58 L-73.51,19.75 L-74.62,17.71 L-75.00,15.57 L-75.00,-29.43 L-74.62,-31.57 L-73.51,-33.61 L-71.73,-35.44 L-69.35,-36.96 L-66.51,-38.11 L-63.34,-38.83 L-60.00,-39.07 L-15.00,-39.07 L-11.66,-39.31 L-8.49,-40.02 L-5.65,-41.17 L-3.27,-42.70 L-1.49,-44.53 L-0.38,-46.56 L0.00,-48.71 Z"/><path class="e-cap-side" d="M0.00,-58.67 L0.00,-103.66 L11.00,-127.78 L11.00,-86.00 Z" fill="#DBD0C0" stroke="#DBD0C0" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M75.00,-103.66 L75.00,5.61 L64.00,-27.51 L64.00,-127.78 Z" fill="#BDAD97" stroke="#BDAD97" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M-75.00,5.61 L-75.00,-39.39 L-64.00,-63.50 L-64.00,-27.51 Z" fill="#DBD0C0" stroke="#DBD0C0" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M75.00,5.61 L74.62,7.76 L63.77,-26.22 L64.00,-27.51 Z" fill="#BFB09A" stroke="#BFB09A" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M-74.62,7.76 L-75.00,5.61 L-64.00,-27.51 L-63.77,-26.22 Z" fill="#DDD2C2" stroke="#DDD2C2" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M74.62,7.76 L73.51,9.79 L63.11,-25.00 L63.77,-26.22 Z" fill="#C4B5A1" stroke="#C4B5A1" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M-73.51,9.79 L-74.62,7.76 L-63.77,-26.22 L-63.11,-25.00 Z" fill="#E0D6C6" stroke="#E0D6C6" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M73.51,9.79 L71.73,11.62 L62.04,-23.90 L63.11,-25.00 Z" fill="#C9BBA8" stroke="#C9BBA8" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M-71.73,11.62 L-73.51,9.79 L-63.11,-25.00 L-62.04,-23.90 Z" fill="#E2D8C9" stroke="#E2D8C9" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M71.73,11.62 L69.35,13.15 L60.61,-22.98 L62.04,-23.90 Z" fill="#CEC1AF" stroke="#CEC1AF" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M-69.35,13.15 L-71.73,11.62 L-62.04,-23.90 L-60.61,-22.98 Z" fill="#E3DACB" stroke="#E3DACB" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M69.35,13.15 L66.51,14.30 L58.90,-22.29 L60.61,-22.98 Z" fill="#D3C7B6" stroke="#D3C7B6" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M-66.51,14.30 L-69.35,13.15 L-60.61,-22.98 L-58.90,-22.29 Z" fill="#E3DACB" stroke="#E3DACB" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M66.51,14.30 L63.34,15.01 L57.00,-21.87 L58.90,-22.29 Z" fill="#D8CDBC" stroke="#D8CDBC" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M-63.34,15.01 L-66.51,14.30 L-58.90,-22.29 L-57.00,-21.87 Z" fill="#E2D8C9" stroke="#E2D8C9" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M63.34,15.01 L60.00,15.25 L55.00,-21.72 L57.00,-21.87 Z" fill="#DCD2C2" stroke="#DCD2C2" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M-60.00,15.25 L-63.34,15.01 L-57.00,-21.87 L-55.00,-21.72 Z" fill="#E0D5C6" stroke="#E0D5C6" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-side" d="M60.00,15.25 L-60.00,15.25 L-55.00,-21.72 L55.00,-21.72 Z" fill="#DED4C4" stroke="#DED4C4" stroke-width=".6" stroke-linejoin="round"/><path class="e-cap-top" d="M11.00,-127.78 L11.23,-129.07 L11.89,-130.29 L12.96,-131.39 L14.39,-132.30 L16.10,-132.99 L18.00,-133.42 L20.00,-133.57 L55.00,-133.57 L57.00,-133.42 L58.90,-132.99 L60.61,-132.30 L62.04,-131.39 L63.11,-130.29 L63.77,-129.07 L64.00,-127.78 L64.00,-27.51 L63.77,-26.22 L63.11,-25.00 L62.04,-23.90 L60.61,-22.98 L58.90,-22.29 L57.00,-21.87 L55.00,-21.72 L-55.00,-21.72 L-57.00,-21.87 L-58.90,-22.29 L-60.61,-22.98 L-62.04,-23.90 L-63.11,-25.00 L-63.77,-26.22 L-64.00,-27.51 L-64.00,-63.50 L-63.77,-64.79 L-63.11,-66.01 L-62.04,-67.11 L-60.61,-68.03 L-58.90,-68.71 L-57.00,-69.14 L-55.00,-69.29 L-15.00,-69.29 L-9.21,-69.71 L-3.72,-70.94 L1.21,-72.93 L5.33,-75.58 L8.43,-78.75 L10.35,-82.28 L11.00,-86.00 Z"/><g transform="matrix(1.0000,0.0000,0.0000,0.6428,-75.00,-139.35)"><text class="e-label" x="27" y="153">지쳤어요</text><g class="e-icon" transform="translate(100,137)"><path d="M26,0 V12 H4"/><path d="M10,6 L3,12 L10,18"/></g></g></g></svg>
+      </button>
+    </section>
+  </div>
+
+  <!-- LINK_AT회 후 연결 영역 (지금 보고 있는 모드 기준). data-copy 문구는 js/config.js의 COPY에서 채운다 (임시값) -->
+  <section class="cta" id="cta" aria-hidden="true">
+    <p class="cta-status" data-copy="ctaStatus"></p>
+    <h2 class="cta-title" data-copy="ctaTitle"></h2>
+    <a class="cta-btn" id="appLink" href="#" target="_blank" rel="noopener" data-copy="ctaButton"></a>
+  </section>
+
+  <!-- 하단: 소리 선택. 버튼은 js/config.js의 SOUNDS로 만든다 -->
+  <nav class="switches" aria-label="소리 선택">
+    <span class="switches-label" data-copy="soundsLabel"></span>
+    <div class="switch-list" id="switchList"></div>
+  </nav>
+
 </main>
 </body>
 </html>

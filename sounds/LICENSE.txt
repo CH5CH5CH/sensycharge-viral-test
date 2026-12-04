@@ -1,13 +1,15 @@
-Cherry MX Blue 키보드 녹음 (press-1~5.mp3, release.mp3)
-출처: https://github.com/tplai/kbsim (src/assets/audio/mxblue, commit ba103f3)
-라이선스: 아래 MIT License는 kbsim 저장소 전체에 붙은 라이선스다 (LICENSE.md, 2026-12-04 수집).
-녹음 원작자와 녹음 사용 허락 여부는 확인하지 않았다.
-테스트 배포에 한해 사용하며, 공개 배포 전에 직접 녹음한 소리로 교체한다.
+팀이 직접 녹음한 소리
 
-Copyright (c) Thomas Lai
+이 폴더의 소리는 SensyCharge 팀이 클리커 장난감을 직접 눌러 녹음한 것이다.
+녹음한 뒤 길이를 자르고 음량을 맞추는 편집만 했다.
+다른 사람의 녹음이나 외부 소리 파일은 쓰지 않았다.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+폴더 (화면 이름)
+- ttalkkak/  딸깍 (기본)
+- ttogak/    또각
+- tok/       톡
+- dogak/     도각
+- silent/    저소음 (일부러 다른 소리의 절반 음량으로 녹음·편집)
 
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+폴더마다 누름 소리 5개(press-1~5.mp3)와 뗌 소리 1개(release.mp3)가 있다.
+원본은 이 저장소의 design/recordings/ 에 있다(공개 사이트에는 올라가지 않는다).
