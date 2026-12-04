@@ -1,0 +1,340 @@
+/* sensycharge-viral 노트북 클릭커
+   기준 시안: design/laptop-clicker.html · 규칙: DESIGN.md
+   값은 시안 그대로. 스페이스바만 아래 "스페이스바" 블록으로 분리했다. */
+
+:root {
+  /* Oatmeal Wood (결정 로그 #13) — 팔레트 8색만 사용 */
+  --bg: #FAF8F4;        /* 배경 */
+  --body-1: #F0EAE0;    /* 본체 윗면 (보조1) */
+  --body-2: #E0D5C5;    /* 본체 측면 (보조2) */
+  --body-3: #C7B49B;    /* 본체 그림자 쪽 (키) */
+  --key: #FFFFFF;       /* 키캡 (카드) */
+  --key-wall: #C7B49B;  /* 키캡 두께 (키) */
+  --line: #E3DDD5;      /* 테두리 */
+  --bezel: #494238;     /* 화면 테두리 (텍스트) */
+  --screen: #FFFFFF;
+  --text: #494238;
+  --text-sub: #89765D;  /* 보조 문구 (강조) */
+
+  --w: min(94vw, 560px);           /* 노트북 너비 */
+  --d: calc(var(--w) * .64);       /* 본체 깊이 = 화면 높이 */
+  --open: 104deg;                  /* 열렸을 때 화면 각도 */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Sans KR', system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+
+main {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---------- 3D 무대 ---------- */
+.stage {
+  perspective: 1500px;
+  perspective-origin: 50% 0%;
+  width: var(--w);
+  height: calc(var(--d) * 1.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.laptop {
+  position: relative;
+  width: var(--w);
+  height: var(--d);
+  transform-style: preserve-3d;
+  transform: rotateX(50deg);
+  transform-origin: 50% 100%;
+}
+
+/* 바닥 그림자 */
+.floor {
+  position: absolute;
+  inset: 4% -2% -6% -2%;
+  border-radius: 24px;
+  background: rgba(73, 66, 56, .16);
+  filter: blur(18px);
+  transform: translateZ(-14px);
+}
+
+/* ---------- 본체 ---------- */
+.base {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--body-1), var(--body-2));
+  box-shadow: inset 0 0 0 1px var(--line);
+  transform-style: preserve-3d;
+  padding: 5% 5.5% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4.5%;
+}
+/* 본체 앞면 두께 */
+.base-front {
+  position: absolute;
+  left: 6px; right: 6px; top: 100%;
+  height: 12px;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, var(--body-2), var(--body-3));
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+}
+
+/* ---------- 키보드 (공통 키) ---------- */
+.keyboard {
+  width: 100%;
+  padding: 1.6%;
+  border-radius: 8px;
+  background: var(--body-2);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--w) * .0075);
+}
+.row { display: flex; gap: calc(var(--w) * .0075); }
+.k {
+  flex: 1 1 0;
+  height: calc(var(--w) * .052);
+  border-radius: calc(var(--w) * .007);
+  background: var(--key);
+  box-shadow: 0 calc(var(--w) * .006) 0 var(--key-wall), 0 0 0 .5px var(--line);
+}
+.row.fn .k { height: calc(var(--w) * .03); }
+.k.u125 { flex-grow: 1.25; } .k.u15 { flex-grow: 1.5; } .k.u175 { flex-grow: 1.75; }
+.k.u2 { flex-grow: 2; } .k.u225 { flex-grow: 2.25; } .k.u275 { flex-grow: 2.75; }
+
+/* 누를 수 있는 키 (스페이스바·전원 공통 움직임) */
+.k.live {
+  position: relative;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 120ms cubic-bezier(.3, 1.5, .55, 1), box-shadow 120ms ease-out;
+}
+.k.live.is-down {
+  transform: translateY(calc(var(--w) * .0055));
+  box-shadow: 0 calc(var(--w) * .0008) 0 var(--key-wall), 0 0 0 .5px var(--line);
+  transition: transform 35ms cubic-bezier(.5, 0, .9, .5), box-shadow 35ms;
+}
+/* 손가락으로 누르기 쉽게 실제 키보다 넓은 터치 영역 */
+.k.live::before { content: ''; position: absolute; inset: -10px -4px; }
+
+/* 전원 키 */
+.k.power { display: grid; place-items: center; }
+/* 투명 터치 범위: 위·오른쪽으로만 넓혔다.
+   - 위: 본체 뒤쪽 끝까지(--w × .064 = 본체 위 여백 5% + 키보드 여백 1.6%) + 경계 픽셀 여유 2px.
+     그 위는 열린 화면 테두리가 덮어 눌리지 않는다.
+   - 오른쪽: 20px. 모바일에서 보이는 폭 44px 이상.
+   - 아래(스페이스바 쪽)·왼쪽: 시안 값 그대로. 연타 중 전원이 잘못 눌려 횟수가 초기화되는 것을 막기 위해서다.
+   모바일에서 보이는 높이는 31~35px로 44px보다 작다(2026-12-04 사용자 결정, docs/decisions.md). */
+.k.power::before { inset: calc(var(--w) * -.064 - 2px) -20px -12px -10px; }
+.k.power svg { width: 70%; height: 70%; stroke: var(--text); }
+
+/* ==========================================================
+   스페이스바
+   색·글자·모양을 이 블록에만 둔다. 스페이스바를 바꿀 때는
+   아래 --space-* 변수만 고친다. 다른 키에는 영향이 없다.
+   색은 Oatmeal Wood 팔레트 토큰 안에서만 고른다.
+   ========================================================== */
+.k.space {
+  /* 색 */
+  --space-face: var(--key);          /* 윗면 */
+  --space-wall: var(--key-wall);     /* 옆면(두께) */
+  --space-edge: var(--line);         /* 얇은 테두리 */
+  --space-hint: var(--body-1);       /* 첫 누름 전 깜빡일 때 색 */
+  /* 글자 (각인) */
+  --space-label-color: var(--text);
+  --space-label-size: calc(var(--w) * .03);
+  --space-label-weight: 700;
+  --space-label-tracking: -0.02em;
+  /* 모양 */
+  --space-width: 5.6;                          /* 일반 키 대비 폭 */
+  --space-radius: calc(var(--w) * .007);
+  --space-wall-height: calc(var(--w) * .006);  /* 평소 옆면 두께 */
+  --space-wall-down: calc(var(--w) * .0008);   /* 눌렸을 때 옆면 두께 */
+  --space-depth: calc(var(--w) * .0055);       /* 눌림 깊이 */
+  /* 투명 터치 범위 (모양과 무관, 모바일에서 보이는 높이 44px 이상) */
+  --space-hit-y: 21px;                         /* 위아래로 넓히는 양 */
+  --space-hit-x: 4px;                          /* 좌우로 넓히는 양 */
+
+  flex-grow: var(--space-width);
+  display: grid;
+  place-items: center;
+  border-radius: var(--space-radius);
+  background: var(--space-face);
+  box-shadow: 0 var(--space-wall-height) 0 var(--space-wall), 0 0 0 .5px var(--space-edge);
+}
+.k.space::before { inset: calc(var(--space-hit-y) * -1) calc(var(--space-hit-x) * -1); }
+.k.space.is-down {
+  transform: translateY(var(--space-depth));
+  box-shadow: 0 var(--space-wall-down) 0 var(--space-wall), 0 0 0 .5px var(--space-edge);
+}
+.space-label {
+  font-size: var(--space-label-size);
+  font-weight: var(--space-label-weight);
+  color: var(--space-label-color);
+  letter-spacing: var(--space-label-tracking);
+  pointer-events: none;
+}
+/* 스페이스바를 아직 안 눌렀을 때만 살짝 숨 쉬는 표시 */
+.laptop.is-on:not(.has-pressed) .k.space { animation: space-hint 1.6s ease-in-out infinite; }
+@keyframes space-hint {
+  0%, 100% { background: var(--space-face); }
+  50% { background: var(--space-hint); }
+}
+/* ===================== 스페이스바 끝 ===================== */
+
+.trackpad {
+  width: 42%;
+  height: 24%;
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* ---------- 덮개(화면) ---------- */
+.lid {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 0;
+  transform: translateZ(2px) rotateX(0deg);
+  transition: transform 900ms cubic-bezier(.22, .9, .25, 1);
+}
+.laptop.is-open .lid { transform: translateZ(2px) rotateX(var(--open)); }
+
+.lid-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+/* 닫혔을 때 보이는 바깥면 */
+.lid-outer {
+  background: linear-gradient(160deg, var(--body-1), var(--body-2));
+  box-shadow: inset 0 0 0 1px var(--line);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+/* 덮개 로고: 금속에 살짝 눌러 찍은(음각) 느낌 */
+.lid-outer .logo {
+  font-size: calc(var(--w) * .062);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--body-3);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0 -1px 0 rgba(73, 66, 56, .12);
+  pointer-events: none;
+}
+/* 열렸을 때 보이는 화면면: 위아래 뒤집어서 덮개 뒷면에 붙임 */
+.lid-screen {
+  transform: rotateX(180deg);
+  background: var(--bezel);
+  padding: 3.2% 3.2% 4.2%;
+}
+/* 덮개 두께 */
+.lid-edge {
+  position: absolute;
+  left: 6px; right: 6px; top: 100%;
+  height: 7px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(180deg, var(--body-2), var(--body-3));
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+}
+
+.display {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--bezel);
+  box-shadow: inset 0 0 0 999px rgba(0,0,0,.28);   /* 꺼진 화면: 테두리보다 한 단계 어둡게 */
+  overflow: hidden;
+}
+.display-on {
+  position: absolute;
+  inset: 0;
+  background: var(--screen);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6%;
+  text-align: center;
+  padding: 6%;
+  opacity: 0;
+  transform: scale(1, 1);
+  transition: opacity 400ms ease 500ms;
+}
+.laptop.is-on .display-on { opacity: 1; }
+/* 끌 때: 옛날 모니터처럼 가로선으로 줄어들며 꺼짐 */
+.laptop.is-shutting .display-on {
+  opacity: 0;
+  transform: scale(1, .004);
+  transition: transform 260ms cubic-bezier(.6, 0, .9, .3), opacity 160ms ease 240ms;
+}
+
+.hint {
+  font-size: calc(var(--w) * .04);
+  font-weight: 500;
+  color: var(--text-sub);
+}
+.count {
+  font-size: calc(var(--w) * .11);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.count.bump { animation: bump 120ms ease-out; }
+@keyframes bump { 50% { transform: scale(1.06); } }
+
+/* 30회 후 나타나는 앱 연결 상자 */
+.app-link {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 2.4% 4.5%;
+  border-radius: 999px;
+  background: var(--text);
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: calc(var(--w) * .03);
+  font-weight: 700;
+  cursor: pointer;
+  animation: rise 380ms cubic-bezier(.2, .9, .3, 1.2);
+}
+.laptop.show-link .app-link { display: inline-flex; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* 3D 밖 안내 문구 */
+.caption {
+  min-height: 1.5em;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-sub);
+  transition: opacity 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lid, .display-on, .k.live { transition: none !important; }
+  .laptop.is-on:not(.has-pressed) .k.space { animation: none; }
+}

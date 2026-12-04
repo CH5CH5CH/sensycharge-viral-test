@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!--
+  기준 시안: design/laptop-clicker.html (기준 조합은 DESIGN.md 0장)
+  사운드: Cherry MX Blue 녹음(press 5종 + release 1종), sounds/ 폴더. 스페이스바는 재생 속도를 낮춰 더 묵직하게 씀
+  출처: github.com/tplai/kbsim (src/assets/audio/mxblue, commit ba103f3), MIT License, Copyright (c) Thomas Lai
+  화면 문구·링크 주소는 임시값. js/config.js에서 교체 (APP_URL, COPY, [data-copy] 표시)
+-->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 테스트 배포 단계: 검색엔진 노출 방지 (공개 홍보 시 제거) -->
+<meta name="robots" content="noindex">
+<title>지쳤어요</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main>
+  <div class="stage">
+    <div class="laptop" id="laptop">
+      <div class="floor"></div>
+
+      <div class="base">
+        <div class="keyboard" aria-label="키보드">
+          <div class="row fn">
+            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+            <div class="k"></div>
+            <div class="k live power" id="power" role="button" aria-label="전원">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+            </div>
+          </div>
+          <div class="row">
+            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k u15"></div>
+          </div>
+          <div class="row">
+            <div class="k u15"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+            <div class="k"></div><div class="k"></div><div class="k"></div>
+          </div>
+          <div class="row">
+            <div class="k u175"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+            <div class="k"></div><div class="k u175"></div>
+          </div>
+          <div class="row">
+            <div class="k u225"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div>
+            <div class="k u225"></div>
+          </div>
+          <div class="row">
+            <div class="k"></div><div class="k"></div><div class="k"></div><div class="k u125"></div>
+            <div class="k live space" id="space" role="button" aria-label="지쳤어요"><span class="space-label">지쳤어요</span></div>
+            <div class="k u125"></div><div class="k"></div><div class="k u2"></div>
+          </div>
+        </div>
+        <div class="trackpad"></div>
+        <div class="base-front"></div>
+      </div>
+
+      <div class="lid" id="lid">
+        <div class="lid-face lid-outer" id="lidOuter" role="button" aria-label="노트북 열기"><span class="logo">SensyCharge</span></div>
+        <div class="lid-face lid-screen">
+          <div class="display">
+            <div class="display-on">
+              <!-- data-copy 문구는 js/config.js의 COPY에서 채운다 (임시값) -->
+              <p class="hint" id="hint" data-copy="hint"></p>
+              <p class="count" id="count" hidden>0</p>
+              <a class="app-link" id="appLink" href="#" target="_blank" rel="noopener" data-copy="appLink"></a>
+            </div>
+          </div>
+        </div>
+        <div class="lid-edge"></div>
+      </div>
+    </div>
+  </div>
+  <p class="caption" id="caption" data-copy="caption"></p>
+</main>
+</body>
+</html>
