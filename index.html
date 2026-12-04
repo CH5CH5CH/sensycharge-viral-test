@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!--
   기준 시안: design/sensycharge-clicker.html (기준 조합은 DESIGN.md 0장, 규칙은 docs/spec.md)
+  배치: design/layout-v2/ (소리 종류를 우측 상단으로, 스크롤 없이 한 화면)
   노트북 모드 + 엔터 모드. 엔터 키 SVG는 시안 그대로 옮겼다(음영 HEX는 DESIGN.md 2-3의 허용된 예외).
   소리: 팀이 직접 녹음한 클리커 소리 5종, sounds/<id>/ 폴더 (sounds/LICENSE.txt). 목록은 js/config.js의 SOUNDS.
   화면 문구·링크 주소는 임시값. js/config.js에서 교체 (APP_URL, COPY, [data-copy] 표시)
@@ -19,13 +20,19 @@
 </head>
 <body>
 <main>
-  <!-- 우측 상단: 소리·이펙트 켜고 끄기 (설정 저장, js/settings.js) -->
-  <div class="fx-row">
-    <span id="sndLabel" data-copy="soundLabel"></span>
-    <button class="toggle" id="sndToggle" type="button" role="switch" aria-checked="true" aria-labelledby="sndLabel"></button>
-    <span class="fx-sep"></span>
-    <span id="fxLabel" data-copy="fxLabel"></span>
-    <button class="toggle" id="fxToggle" type="button" role="switch" aria-checked="true" aria-labelledby="fxLabel"></button>
+  <!-- 우측 상단 묶음 (design/layout-v2): 소리·이펙트 켜고 끄기(설정 저장, js/settings.js) + 바로 아래 소리 종류 -->
+  <div class="top-right">
+    <div class="fx-row">
+      <span id="sndLabel" data-copy="soundLabel"></span>
+      <button class="toggle" id="sndToggle" type="button" role="switch" aria-checked="true" aria-labelledby="sndLabel"></button>
+      <span class="fx-sep"></span>
+      <span id="fxLabel" data-copy="fxLabel"></span>
+      <button class="toggle" id="fxToggle" type="button" role="switch" aria-checked="true" aria-labelledby="fxLabel"></button>
+    </div>
+    <!-- 소리 종류: 화면 라벨 없이 aria-label만. 버튼은 js/config.js의 SOUNDS로 만든다 -->
+    <nav class="switches" aria-label="소리 종류">
+      <div class="switch-list" id="switchList"></div>
+    </nav>
   </div>
 
   <!-- 좌측 상단: 모드 선택 (위 노트북 / 아래 엔터) -->
@@ -128,13 +135,6 @@
     <h2 class="cta-title" data-copy="ctaTitle"></h2>
     <a class="cta-btn" id="appLink" href="#" target="_blank" rel="noopener" data-copy="ctaButton"></a>
   </section>
-
-  <!-- 하단: 소리 선택. 버튼은 js/config.js의 SOUNDS로 만든다 -->
-  <nav class="switches" aria-label="소리 선택">
-    <span class="switches-label" data-copy="soundsLabel"></span>
-    <div class="switch-list" id="switchList"></div>
-  </nav>
-
 </main>
 </body>
 </html>
