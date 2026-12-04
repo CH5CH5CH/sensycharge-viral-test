@@ -4,6 +4,7 @@
 import { APP_URL, COPY, LINK_AT } from './config.js';
 import { createPressCounter } from './press-counter.js';
 import { ensureAudio, playPress, playRelease } from './sound.js';
+import { guardDoubleTapZoom } from './double-tap-guard.js';
 
 const $ = (id) => document.getElementById(id);
 const laptop = $('laptop');
@@ -116,6 +117,9 @@ const spaceKey = bindKey(space, () => counter.increment(), 0.84, 1.1);
 
 bindKey(power, () => {}, 1.0, 0.9);
 power.addEventListener('pointerup', () => shutDown());
+
+// 모바일 두 번 탭 확대 막기 (js/double-tap-guard.js)
+guardDoubleTapZoom([space, power]);
 
 // PC: 실제 스페이스바 (꾹 누름 반복 입력 무시), 닫혀 있으면 Enter/스페이스로 열기
 window.addEventListener('keydown', (e) => {

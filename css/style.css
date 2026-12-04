@@ -29,6 +29,7 @@ html, body {
   color: var(--text);
   font-family: 'IBM Plex Sans KR', system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; /* 두 번 탭 확대 막기 (두 손가락 확대는 허용). iOS 보완은 js/double-tap-guard.js */
   user-select: none;
   -webkit-user-select: none;
   overflow: hidden;
